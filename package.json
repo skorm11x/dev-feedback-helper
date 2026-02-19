@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "A simple React feedback widget in the form of a banner with screenshot annotation, form submission, and more.",
   "author": "skorm11x",
-  "repository": "",
+  "repository": "https://github.com/skorm11x/dev-feedback-helper",
   "keywords": [
     "utility",
     "feedback"
