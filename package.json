@@ -1,6 +1,6 @@
 {
   "name": "@skorm11x/dev-feedback-banner",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "A simple React feedback widget in the form of a banner with screenshot annotation, form submission, and more.",
   "author": "skorm11x",
   "repository": "https://github.com/skorm11x/dev-feedback-helper",
