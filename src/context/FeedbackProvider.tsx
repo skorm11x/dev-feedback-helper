@@ -24,10 +24,12 @@ export const FeedbackContext = createContext<FeedbackContextValue | null>(null);
 export const FeedbackUI = () => {
   const { stage, config } = useFeedback();
 
+  if (config.modalTitle) return config.modalTitle;
+
   const getTitle = () => {
     switch (stage) {
       case 'CAPTURING': return 'Taking Screenshot...';
-      case 'ANNOTATING': return !config.enableAnnotation ? 'Highlight Issues' : 'Send Feedback';
+      case 'ANNOTATING': return config.enableAnnotation ? 'Highlight Issues' : 'Send Feedback';
       case 'FORM': return 'Send Feedback';
       default: return 'Feedback';
     }
@@ -42,9 +44,7 @@ export const FeedbackUI = () => {
             <CircularProgress />
           </Box>
         )}
-        {stage === 'ANNOTATING' && !!config.enableAnnotation && (
-          <FeedbackCanvas />
-        )}
+        {stage === 'ANNOTATING' && config.enableAnnotation && <FeedbackCanvas />}
         {(stage === 'FORM' || (stage === 'ANNOTATING' && !config.enableAnnotation)) && (
           <FeedbackForm />
         )}
@@ -63,7 +63,8 @@ export const FeedbackProvider = ({ children, config }: { children: ReactNode, co
   const finalConfig = useMemo((): FeedbackConfig => ({
     position: 'top-right',
     primaryColor: '#dc2626',
-    labelText: 'FEEDBACK',
+    ribbonLabel: 'Feedback',
+    modalTitle: undefined,
     enableKeyboard: true,
     enableAnnotation: false,
     keyboardShortcut: 'ctrl+shift+f',
@@ -72,24 +73,33 @@ export const FeedbackProvider = ({ children, config }: { children: ReactNode, co
 
   const handleStartCapture = useCallback(async () => {
     setIsOpen(true);
-    setStage('CAPTURING');
-    const img = await capture();
-    if (img) {
-      setScreenshot(img);
-      setStage('ANNOTATING');
+    
+    if (finalConfig.enableAnnotation) {
+      setStage('CAPTURING');
+      try {
+        const img = await capture();
+        if (img) {
+          setScreenshot(img);
+          setStage('ANNOTATING');
+          return;
+        }
+      } catch (error) {
+        console.warn('Screenshot failed, skipping to form:', error);
+      }
     }
-  }, [capture]);
+    setStage('FORM');
+  }, [capture, finalConfig.enableAnnotation]);
 
-    const value: FeedbackContextValue = useMemo(() => ({
-      isOpen,
-      setIsOpen,
-      stage,
-      setStage,
-      screenshot,
-      setScreenshot,
-      config: finalConfig,
-      triggerFeedback: handleStartCapture
-    }), [isOpen, stage, screenshot, finalConfig, handleStartCapture]);
+  const value: FeedbackContextValue = useMemo(() => ({
+    isOpen,
+    setIsOpen,
+    stage,
+    setStage,
+    screenshot,
+    setScreenshot,
+    config: finalConfig,
+    triggerFeedback: handleStartCapture
+  }), [isOpen, stage, screenshot, finalConfig, handleStartCapture]);
 
   return (
     <FeedbackContext.Provider value={value}>

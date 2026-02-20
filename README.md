@@ -23,22 +23,29 @@ npm i @skorm11x/dev-feedback-banner
 ```
 import { FeedbackProvider, type FeedbackConfig } from '@skorm11x/dev-feedback-banner';
 
-const config: FeedbackConfig = {
-  position: 'top-left',
-  primaryColor: '#10b981',
-  fields: [
-    { id: 'type', label: 'Issue Type', type: 'select', options: ['Bug', 'UI', 'Feature'], required: true },
-    { id: 'msg', label: 'Message', type: 'textarea', required: true }
-  ],
-  onSubmit: async (payload) => {
-    console.log('Feedback:', payload);
-    // Email, API POST, etc.
-  }
-};
+const emailConfig: FeedbackConfig = {
+    position: 'top-left',
+    primaryColor: '#10b981',
+    submissionEndpoint: 'mailto:feedback@yourcompany.com',
+    fields: [
+      { id: 'type', label: 'Issue Type', type: 'select', options: ['Bug', 'UI', 'Feature'], required: true },
+      { id: 'msg', label: 'Message', type: 'textarea', required: true }
+    ],
+    onSubmit: async (payload: FeedbackPayload) => {
+      const subject = encodeURIComponent(`[Feedback] ${payload.formData.type}`);
+      const body = encodeURIComponent([
+        `Type: ${payload.formData.type}`,
+        `Message: ${payload.formData.msg}`,
+      ].join('\n'));
+      
+      window.location.href = `mailto:feedback@yourcompany.com?subject=${subject}&body=${body}`;
+      return new Promise(res => setTimeout(res, 500));
+    }
+  };
 
 function App() {
   return (
-    <FeedbackProvider config={config}>
+    <FeedbackProvider config={emailConfig}>
       <div>Your app content</div>
     </FeedbackProvider>
   );

@@ -67,7 +67,7 @@ export const FeedbackRibbon = () => {
       onMouseEnter={(e) => (e.currentTarget.style.filter = 'brightness(1.1)')}
       onMouseLeave={(e) => (e.currentTarget.style.filter = 'brightness(1.0)')}
     >
-      {config.labelText || 'FEEDBACK'}
+      {config.ribbonLabel || 'FEEDBACK'}
     </div>
   );
 };

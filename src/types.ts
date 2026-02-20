@@ -23,7 +23,8 @@ export interface FeedbackConfig {
   // UI Customization
   primaryColor?: string;
   position?: 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left';
-  labelText?: string;
+  ribbonLabel?: string;
+  modalTitle?: string;
   enableAnnotation?: boolean;
   enableKeyboard?: boolean;
   keyboardShortcut?: string;
