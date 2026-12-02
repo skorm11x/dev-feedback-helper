@@ -17,10 +17,6 @@ The intention is lightweight alpha/beta testing and feature branch testing.
 
 ![demo](docs/dev-feedback-banner.gif)
 
-Dark mode via `theme: 'dark'` (or `'auto'` following `prefers-color-scheme`):
-
-![dark theme](docs/dark_theme.png)
-
 ## Getting started
 
 ```
@@ -72,6 +68,28 @@ const config: FeedbackConfig = {
   },
 };
 ```
+
+## Theming
+
+The feedback UI — modal, form fields, annotation canvas — follows the `theme` option. The host page is never restyled.
+
+```tsx
+const config: FeedbackConfig = {
+  theme: 'dark', // 'light' | 'dark' | 'auto'
+  primaryColor: '#7c3aed', // tints buttons, accents, and the drawing color
+  // ...
+};
+```
+
+- `'auto'` (the default) resolves `prefers-color-scheme` each time the modal opens, so OS theme changes are picked up.
+- `primaryColor` feeds the MUI palette's primary color, so buttons and accents adapt to light/dark automatically.
+- The corner ribbon always uses `primaryColor`, independent of `theme`.
+
+![dark theme](docs/dark_theme.png)
+
+## Console log capture
+
+Set `captureConsoleLogs: true` to record `console.log/info/warn/error/debug` calls while the provider is mounted. The most recent entries (a rolling buffer of `maxCapturedLogs`, default 100) are attached to `payload.systemInfo.logs` on submission — handy for diagnosing bug reports without asking users to describe console output.
 
 ## Config reference
 
