@@ -134,6 +134,7 @@ npm run lint          # eslint
 npm run type-check    # tsc --noEmit
 npm test              # vitest
 npm run build         # tsup → dist/
+npm run docs:screenshots  # regenerate docs/ images (needs Chrome + ffmpeg)
 ```
 
 Check out the example under `/example`. It resolves the package name to `../src` via Vite/TS aliases so it always exercises the local source; published consumers just `npm i @skorm11x/dev-feedback-banner`.

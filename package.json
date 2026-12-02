@@ -46,7 +46,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "clean": "rm -rf dist node_modules && rm -f package-lock.json",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "docs:screenshots": "node scripts/capture-docs.mjs"
   },
   "peerDependencies": {
     "react": ">=16.8.0",
@@ -75,6 +76,7 @@
     "globals": "^17.15.0",
     "jsdom": "^31.0.1",
     "prettier": "^3.8.1",
+    "puppeteer-core": "^26.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tsup": "^8.0.0",
