@@ -1,6 +1,6 @@
 {
   "name": "@skorm11x/dev-feedback-banner",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "A simple React feedback widget in the form of a banner with screenshot annotation, form submission, and more.",
   "author": "skorm11x",
   "license": "MIT",
