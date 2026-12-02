@@ -17,6 +17,10 @@ The intention is lightweight alpha/beta testing and feature branch testing.
 
 ![demo](docs/dev-feedback-banner.gif)
 
+Dark mode via `theme: 'dark'` (or `'auto'` following `prefers-color-scheme`):
+
+![dark theme](docs/dark_theme.png)
+
 ## Getting started
 
 ```
