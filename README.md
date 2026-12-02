@@ -1,61 +1,143 @@
 # dev-feedback-banner
 
-Simple feedback widget in the form of a banner. Let's testers and limited users annotate screenshots of issues and submit via simple email or API.
-The intention is lightweight alpha/beta testing feature branch testing.
+Simple feedback widget in the form of a banner. Lets testers and limited users annotate screenshots of issues and submit via simple email or API.
+The intention is lightweight alpha/beta testing and feature branch testing.
 
 ## Features
 
-* Sticky ribbon with customizable location
-* Built in optional screenshot captures
-* Some canvas annotation tools (drawing, text, highlight)
-* Customizable form fields
-* Email integration
-* API integration
-* Customizable keyboard shortcuts to trigger
+- Sticky ribbon with customizable location
+- Built in optional screenshot capture and annotation (drawing)
+- Customizable form fields with required checks, initial values, and custom validation
+- Email integration via `mailto:` endpoints
+- API integration via HTTP `POST`, or bring your own `onSubmit` handler
+- Automatic capture of system info (URL, user agent, resolution, timestamp)
+- Optional console log capture attached to submissions
+- Light/dark/auto theme for the feedback UI
+- Customizable keyboard shortcut to trigger
 
 ![demo](docs/dev-feedback-banner.gif)
 
 ## Getting started
+
 ```
 npm i @skorm11x/dev-feedback-banner
 ```
 
-```
+Wrap your app in `FeedbackProvider`. With only a `submissionEndpoint` set, submissions are handled for you: `mailto:` endpoints open the user's email client with a pre-filled message, and HTTP(S) endpoints receive the payload as a JSON `POST`.
+
+```tsx
 import { FeedbackProvider, type FeedbackConfig } from '@skorm11x/dev-feedback-banner';
 
-const emailConfig: FeedbackConfig = {
-    position: 'top-left',
-    primaryColor: '#10b981',
-    submissionEndpoint: 'mailto:feedback@yourcompany.com',
-    fields: [
-      { id: 'type', label: 'Issue Type', type: 'select', options: ['Bug', 'UI', 'Feature'], required: true },
-      { id: 'msg', label: 'Message', type: 'textarea', required: true }
-    ],
-    onSubmit: async (payload: FeedbackPayload) => {
-      const subject = encodeURIComponent(`[Feedback] ${payload.formData.type}`);
-      const body = encodeURIComponent([
-        `Type: ${payload.formData.type}`,
-        `Message: ${payload.formData.msg}`,
-      ].join('\n'));
-      
-      window.location.href = `mailto:feedback@yourcompany.com?subject=${subject}&body=${body}`;
-      return new Promise(res => setTimeout(res, 500));
-    }
-  };
+const config: FeedbackConfig = {
+  position: 'top-left',
+  primaryColor: '#10b981',
+  enableAnnotation: true,
+  submissionEndpoint: 'https://api.yourcompany.com/feedback',
+  fields: [
+    {
+      id: 'type',
+      label: 'Issue Type',
+      type: 'select',
+      options: ['Bug', 'UI', 'Feature'],
+      required: true,
+    },
+    { id: 'msg', label: 'Message', type: 'textarea', required: true },
+  ],
+};
 
 function App() {
   return (
-    <FeedbackProvider config={emailConfig}>
+    <FeedbackProvider config={config}>
       <div>Your app content</div>
     </FeedbackProvider>
   );
 }
 ```
 
-Check out the example under /example.
+For full control, provide `onSubmit` — it receives the complete `FeedbackPayload` including the annotated screenshot and system info:
+
+```tsx
+const config: FeedbackConfig = {
+  fields: [{ id: 'msg', label: 'Message', type: 'textarea', required: true }],
+  onSubmit: async (payload: FeedbackPayload) => {
+    await fetch('/api/feedback', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  },
+};
+```
+
+## Config reference
+
+| Option               | Type                                                           | Default          | Description                                                   |
+| -------------------- | -------------------------------------------------------------- | ---------------- | ------------------------------------------------------------- |
+| `fields`             | `FeedbackField[]`                                              | —                | Form fields to render (required)                              |
+| `onSubmit`           | `(payload) => void \| Promise<void>`                           | —                | Custom submit handler; overrides `submissionEndpoint`         |
+| `submissionEndpoint` | `string`                                                       | —                | `mailto:` or HTTP(S) URL used when `onSubmit` is absent       |
+| `position`           | `'top-right' \| 'top-left' \| 'bottom-right' \| 'bottom-left'` | `'top-right'`    | Ribbon corner                                                 |
+| `primaryColor`       | `string`                                                       | `'#dc2626'`      | Ribbon / accent color                                         |
+| `ribbonLabel`        | `string`                                                       | `'Feedback'`     | Ribbon text                                                   |
+| `modalTitle`         | `string`                                                       | —                | Fixed modal title (otherwise per-stage titles are used)       |
+| `enableAnnotation`   | `boolean`                                                      | `false`          | Capture a screenshot and let users draw on it                 |
+| `enableKeyboard`     | `boolean`                                                      | `true`           | Enable the keyboard shortcut                                  |
+| `keyboardShortcut`   | `string`                                                       | `'ctrl+shift+f'` | e.g. `'cmd+shift+b'`, `'ctrl+alt+u'`                          |
+| `theme`              | `'light' \| 'dark' \| 'auto'`                                  | `'auto'`         | Palette mode; `'auto'` follows `prefers-color-scheme`         |
+| `captureConsoleLogs` | `boolean`                                                      | `false`          | Record `console.*` calls and attach them to `systemInfo.logs` |
+| `maxCapturedLogs`    | `number`                                                       | `100`            | Size of the rolling log buffer                                |
+
+### `FeedbackField`
+
+| Option         | Type                                           | Description                                            |
+| -------------- | ---------------------------------------------- | ------------------------------------------------------ |
+| `id`           | `string`                                       | Key used in `payload.formData`                         |
+| `label`        | `string`                                       | Field label                                            |
+| `type`         | `'text' \| 'textarea' \| 'select' \| 'email'`  | Input kind                                             |
+| `options`      | `string[]`                                     | Required when `type` is `'select'`                     |
+| `required`     | `boolean`                                      | Blocks submission when empty                           |
+| `placeholder`  | `string`                                       | Input placeholder                                      |
+| `initialValue` | `string`                                       | Pre-filled value                                       |
+| `validation`   | `(value: string) => string \| boolean \| null` | Return an error message or `false` to block submission |
+
+### `FeedbackPayload`
+
+```ts
+interface FeedbackPayload {
+  formData: Record<string, string>;
+  submissionEndpoint?: string;
+  screenshot?: string | null; // base64 PNG, present when enableAnnotation is on
+  systemInfo?: {
+    url: string;
+    userAgent: string;
+    resolution: string;
+    timestamp: string;
+    logs?: Array<{
+      level: 'log' | 'info' | 'warn' | 'error' | 'debug';
+      message: string;
+      timestamp: string;
+    }>;
+  };
+}
+```
+
+`systemInfo.logs` is only present when `captureConsoleLogs` is enabled. Arguments are serialized safely (`Error` objects keep their stack, circular objects degrade to strings).
+
+## Development
+
+```
+npm run lint          # eslint
+npm run type-check    # tsc --noEmit
+npm test              # vitest
+npm run build         # tsup → dist/
+```
+
+Check out the example under `/example`. It resolves the package name to `../src` via Vite/TS aliases so it always exercises the local source; published consumers just `npm i @skorm11x/dev-feedback-banner`.
+
 ![example-overview](docs/example_overview.png)
 
 ## Credits
-* MUI
-* html2canvas
-* tsup
+
+- MUI
+- html2canvas
+- tsup

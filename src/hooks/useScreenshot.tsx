@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import html2canvas from 'html2canvas';
-import { Base64Image } from '../types';
+import type { Base64Image } from '../types';
 
 export const useScreenshot = () => {
   const [image, setImage] = useState<Base64Image | null>(null);
@@ -12,14 +12,14 @@ export const useScreenshot = () => {
       const canvas = await html2canvas(element, {
         useCORS: true,
         logging: false,
-        allowTaint: true,
+        allowTaint: false,
         backgroundColor: null,
       });
       const base64 = canvas.toDataURL('image/png');
       setImage(base64);
       return base64;
     } catch (err) {
-      console.error("Failed to capture screenshot:", err);
+      console.error('Failed to capture screenshot:', err);
     } finally {
       setIsCapturing(false);
     }

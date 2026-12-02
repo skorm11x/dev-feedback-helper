@@ -1,5 +1,26 @@
-import React, { useEffect } from "react";
-import { useFeedback } from "../hooks/useFeedback";
+import React, { useEffect } from 'react';
+import { useFeedback } from '../hooks/useFeedback';
+
+const matchesShortcut = (e: KeyboardEvent, shortcut: string): boolean => {
+  const keys = shortcut
+    .toLowerCase()
+    .split('+')
+    .map((k) => k.trim());
+  const targetKey = keys[keys.length - 1];
+
+  const ctrlReq = keys.includes('ctrl') || keys.includes('control');
+  const metaReq = keys.includes('cmd') || keys.includes('meta');
+  const shiftReq = keys.includes('shift');
+  const altReq = keys.includes('alt') || keys.includes('option');
+
+  return (
+    e.ctrlKey === ctrlReq &&
+    e.metaKey === metaReq &&
+    e.shiftKey === shiftReq &&
+    e.altKey === altReq &&
+    e.key.toLowerCase() === targetKey
+  );
+};
 
 export const FeedbackRibbon = () => {
   const { config, triggerFeedback } = useFeedback();
@@ -12,7 +33,7 @@ export const FeedbackRibbon = () => {
       color: 'white',
       fontWeight: 'bold',
       fontSize: '14px',
-      zIndex: 999999,
+      zIndex: 1200,
       boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
       userSelect: 'none',
       transition: 'filter 0.2s',
@@ -33,35 +54,23 @@ export const FeedbackRibbon = () => {
   };
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const shortcut = (config.keyboardShortcut || 'ctrl+shift+f').toLowerCase();
-      const keys = shortcut.split('+');
-      
-      const ctrlReq = keys.includes('ctrl');
-      const shiftReq = keys.includes('shift');
-      const altReq = keys.includes('alt');
-      const targetKey = keys[keys.length - 1];
+    const shortcut = config.keyboardShortcut || 'ctrl+shift+f';
+    if (config.enableKeyboard === false) return;
 
-      if (
-        e.ctrlKey === ctrlReq &&
-        e.shiftKey === shiftReq &&
-        e.altKey === altReq &&
-        e.key.toLowerCase() === targetKey
-      ) {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (matchesShortcut(e, shortcut)) {
         e.preventDefault();
         triggerFeedback();
       }
     };
 
-    if (config.enableKeyboard !== false) {
-      window.addEventListener('keydown', handleKeyDown);
-    }
+    window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [config, triggerFeedback]);
+  }, [config.enableKeyboard, config.keyboardShortcut, triggerFeedback]);
 
   return (
     <div
-      data-html2canvas-ignore="true" 
+      data-html2canvas-ignore="true"
       onClick={triggerFeedback}
       style={getPositionStyles()}
       onMouseEnter={(e) => (e.currentTarget.style.filter = 'brightness(1.1)')}

@@ -6,15 +6,16 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      // Direct link to source
-      'dev-feedback-banner': path.resolve(__dirname, '../src/index.ts'),
+      // Resolve the package straight to source for local development.
+      // After `npm publish`, consumers would install `@skorm11x/dev-feedback-banner` instead.
+      '@skorm11x/dev-feedback-banner': path.resolve(__dirname, '../src/index.ts'),
       // Force single React instance
-      'react': path.resolve(__dirname, './node_modules/react'),
+      react: path.resolve(__dirname, './node_modules/react'),
       'react-dom': path.resolve(__dirname, './node_modules/react-dom'),
     },
   },
   // Ensure Vite doesn't try to optimize the lib as a pre-bundled dependency
   optimizeDeps: {
-    exclude: ['dev-feedback-banner'],
+    exclude: ['@skorm11x/dev-feedback-banner'],
   },
 });

@@ -17,20 +17,23 @@ const style = {
   maxWidth: 900,
   maxHeight: '90vh',
   bgcolor: 'background.paper',
+  color: 'text.primary',
   borderRadius: 4,
   boxShadow: 24,
   display: 'flex',
   flexDirection: 'column',
   outline: 'none',
-  overflow: 'hidden'
+  overflow: 'hidden',
 };
 
 export const FeedbackModal = ({ title, children }: ModalProps) => {
-  const { isOpen, setIsOpen, setStage } = useFeedback();
+  const { isOpen, setIsOpen, setStage, setScreenshot, setSubmitError } = useFeedback();
 
   const handleClose = () => {
     setIsOpen(false);
     setStage('IDLE');
+    setScreenshot(null);
+    setSubmitError(null);
   };
 
   return (
@@ -41,13 +44,27 @@ export const FeedbackModal = ({ title, children }: ModalProps) => {
       closeAfterTransition
       slotProps={{
         backdrop: {
-          sx: { backdropFilter: 'blur(4px)', backgroundColor: 'rgba(0,0,0,0.6)' }
-        }
+          sx: { backdropFilter: 'blur(4px)', backgroundColor: 'rgba(0,0,0,0.6)' },
+        },
       }}
     >
       <Box sx={style}>
-        <Box sx={{ p: 2, px: 3, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Typography id="feedback-modal-title" variant="h6" component="h2" fontWeight="bold">
+        <Box
+          sx={{
+            p: 2,
+            px: 3,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <Typography
+            id="feedback-modal-title"
+            variant="h6"
+            component="h2"
+            fontWeight="bold"
+            color="text.primary"
+          >
             {title}
           </Typography>
           <IconButton onClick={handleClose} size="small" aria-label="close">
@@ -56,9 +73,7 @@ export const FeedbackModal = ({ title, children }: ModalProps) => {
         </Box>
 
         <Divider />
-        <Box sx={{ p: 3, overflowY: 'auto', flex: 1 }}>
-          {children}
-        </Box>
+        <Box sx={{ p: 3, overflowY: 'auto', flex: 1 }}>{children}</Box>
       </Box>
     </Modal>
   );

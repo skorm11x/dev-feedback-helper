@@ -9,12 +9,12 @@ export default defineConfig({
   clean: true,
   minify: true,
   external: [
-    'react', 
-    'react-dom', 
-    '@mui/material', 
-    '@emotion/react', 
+    'react',
+    'react-dom',
+    '@mui/material',
+    '@emotion/react',
     '@emotion/styled',
-    '@mui/icons-material'
+    '@mui/icons-material',
   ],
   injectStyle: true,
 });

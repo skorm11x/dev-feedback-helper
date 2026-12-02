@@ -1,36 +1,52 @@
 {
   "name": "@skorm11x/dev-feedback-banner",
-  "version": "0.1.2",
+  "version": "0.3.0",
   "description": "A simple React feedback widget in the form of a banner with screenshot annotation, form submission, and more.",
   "author": "skorm11x",
-  "repository": "https://github.com/skorm11x/dev-feedback-helper",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/skorm11x/dev-feedback-helper.git"
+  },
+  "bugs": {
+    "url": "https://github.com/skorm11x/dev-feedback-helper/issues"
+  },
   "keywords": [
-    "utility",
-    "feedback"
+    "react",
+    "feedback",
+    "widget",
+    "banner",
+    "screenshot",
+    "annotation",
+    "beta-testing",
+    "utility"
   ],
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
       "import": "./dist/index.mjs",
-      "require": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "require": "./dist/index.js"
     }
   },
   "files": [
     "dist"
   ],
+  "sideEffects": false,
   "scripts": {
     "build": "tsup src/index.ts --format cjs,esm --dts --minify --clean",
     "dev": "tsup src/index.ts --format cjs,esm --watch --dts",
-    "lint": "eslint src",
-    "lint:fix": "eslint src --ext .ts,.tsx --fix",
+    "lint": "eslint src tests",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint:fix": "eslint src --fix",
     "type-check": "tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "format:fix": "prettier --write .",
-    "clean": "rm -rf dist node_modules && rm package-lock.json"
+    "clean": "rm -rf dist node_modules && rm -f package-lock.json",
+    "prepack": "npm run build"
   },
   "peerDependencies": {
     "react": ">=16.8.0",
@@ -40,21 +56,29 @@
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/icons-material": "^7.3.8",
-    "clsx": "^2.1.0",
-    "html2canvas": "^1.4.1",
-    "tailwind-merge": "^3.5.0"
+    "@mui/material": "^7.3.8",
+    "html2canvas": "^1.4.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@types/react": "^18.3.28",
-    "@types/react-dom": "^18.3.7",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@typescript-eslint/eslint-plugin": "^8.56.0",
+    "@typescript-eslint/parser": "^8.56.0",
     "eslint": "^10.0.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.5",
+    "globals": "^17.15.0",
+    "jsdom": "^31.0.1",
     "prettier": "^3.8.1",
-    "tailwindcss": "^3.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsup": "^8.0.0",
-    "typescript": "^5.0.0"
+    "typescript": "^5.0.0",
+    "vitest": "^5.1.2"
   }
 }
