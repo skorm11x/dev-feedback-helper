@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createFeedbackTheme, resolveThemeMode } from '../src/utils/theme';
+import { createFeedbackTheme, resolveThemeMode } from '../../src/utils/theme';
 
 afterEach(() => {
   vi.unstubAllGlobals();

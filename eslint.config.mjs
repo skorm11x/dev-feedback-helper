@@ -28,6 +28,14 @@ export default [
     },
   },
   {
+    files: ['tests/e2e/**/*.ts'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+  },
+  {
     files: ['**/*.{js,mjs,cjs}'],
     rules: {
       'no-unused-vars': 'error',

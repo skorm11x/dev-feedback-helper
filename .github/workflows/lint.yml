@@ -25,11 +25,17 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Install example app dependencies (for e2e)
+        run: npm --prefix example ci
+
       - name: Run ESLint
         run: npm run lint
 
       - name: TypeScript Check
         run: npm run type-check
+
+      - name: Knip
+        run: npm run knip
 
       - name: Run Tests
         run: npm test

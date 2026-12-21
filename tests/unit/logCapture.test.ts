@@ -5,7 +5,7 @@ import {
   isLogCaptureActive,
   startLogCapture,
   stopLogCapture,
-} from '../src/utils/logCapture';
+} from '../../src/utils/logCapture';
 
 afterEach(() => {
   stopLogCapture();

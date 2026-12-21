@@ -28,8 +28,16 @@ const collectInitialData = (fields: FeedbackField[]): Record<string, string> =>
   }, {});
 
 export const FeedbackForm = () => {
-  const { config, setStage, setIsOpen, submitFeedback, submitError, setSubmitError, annotationEnabled, screenshot } =
-    useFeedback();
+  const {
+    config,
+    setStage,
+    setIsOpen,
+    submitFeedback,
+    submitError,
+    setSubmitError,
+    annotationEnabled,
+    screenshot,
+  } = useFeedback();
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [formData, setFormData] = useState<Record<string, string>>(() =>

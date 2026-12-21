@@ -75,7 +75,7 @@ const submitToEndpoint = async (
   }
 };
 
-export const FeedbackUI = () => {
+const FeedbackUI = () => {
   const { stage, config, annotationEnabled } = useFeedback();
 
   const getTitle = () => {
@@ -121,9 +121,7 @@ export const FeedbackUI = () => {
           </Box>
         )}
         {stage === 'ANNOTATING' && annotationEnabled && <FeedbackCanvas />}
-        {(stage === 'FORM' || (stage === 'ANNOTATING' && !annotationEnabled)) && (
-          <FeedbackForm />
-        )}
+        {(stage === 'FORM' || (stage === 'ANNOTATING' && !annotationEnabled)) && <FeedbackForm />}
       </FeedbackModal>
     </>
   );
@@ -168,7 +166,8 @@ export const FeedbackProvider = ({
   // html2canvas is slow and memory-heavy on phones, so annotation is
   // opt-in on mobile viewports even when enabled globally.
   const annotationEnabled =
-    Boolean(finalConfig.enableAnnotation) && (!isMobile || finalConfig.enableMobileAnnotation === true);
+    Boolean(finalConfig.enableAnnotation) &&
+    (!isMobile || finalConfig.enableMobileAnnotation === true);
 
   // Recomputed when the modal opens so 'auto' picks up OS theme changes.
   const muiTheme = useMemo(

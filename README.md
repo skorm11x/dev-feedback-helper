@@ -117,26 +117,26 @@ Set `captureConsoleLogs: true` to record `console.log/info/warn/error/debug` cal
 
 ## Config reference
 
-| Option               | Type                                                           | Default          | Description                                                   |
-| -------------------- | -------------------------------------------------------------- | ---------------- | ------------------------------------------------------------- |
-| `fields`             | `FeedbackField[]`                                              | —                | Form fields to render (required)                              |
-| `onSubmit`           | `(payload) => void \| Promise<void>`                           | —                | Custom submit handler; overrides `submissionEndpoint`         |
-| `submissionEndpoint` | `string`                                                       | —                | `mailto:` or HTTP(S) URL used when `onSubmit` is absent       |
-| `submissionHeaders`  | `Record<string, string>`                                       | —                | Extra headers for the endpoint POST (e.g. auth token)         |
-| `position`           | `'top-right' \| 'top-left' \| 'bottom-right' \| 'bottom-left'` | `'top-right'`    | Ribbon corner                                                 |
-| `primaryColor`       | `string`                                                       | `'#dc2626'`      | Ribbon / accent color                                         |
-| `ribbonLabel`        | `string`                                                       | `'Feedback'`     | Ribbon text                                                   |
-| `modalTitle`         | `string`                                                       | —                | Fixed modal title (otherwise per-stage titles are used)       |
-| `enableAnnotation`   | `boolean`                                                      | `false`          | Capture a screenshot and let users draw on it                 |
-| `enableKeyboard`     | `boolean`                                                      | `true`           | Enable the keyboard shortcut                                  |
-| `keyboardShortcut`   | `string`                                                       | `'ctrl+shift+f'` | e.g. `'cmd+shift+b'`, `'ctrl+alt+u'`                          |
-| `theme`              | `'light' \| 'dark' \| 'auto'`                                  | `'auto'`         | Palette mode; `'auto'` follows `prefers-color-scheme`         |
-| `ribbonZIndex`       | `number`                                                       | `1200`           | z-index of the fixed trigger (stays under MUI modals at 1300) |
-| `mobileBreakpoint`   | `number`                                                       | `768`            | Viewport width (px) at/below which mobile behavior applies    |
-| `mobileTrigger`      | `'ribbon' \| 'fab' \| 'hidden'`                                | `'ribbon'`       | Trigger rendered on mobile viewports                          |
-| `enableMobileAnnotation` | `boolean`                                                  | `false`          | Allow screenshot annotation on mobile viewports               |
-| `captureConsoleLogs` | `boolean`                                                      | `false`          | Record `console.*` calls and attach them to `systemInfo.logs` |
-| `maxCapturedLogs`    | `number`                                                       | `100`            | Size of the rolling log buffer                                |
+| Option                   | Type                                                           | Default          | Description                                                   |
+| ------------------------ | -------------------------------------------------------------- | ---------------- | ------------------------------------------------------------- |
+| `fields`                 | `FeedbackField[]`                                              | —                | Form fields to render (required)                              |
+| `onSubmit`               | `(payload) => void \| Promise<void>`                           | —                | Custom submit handler; overrides `submissionEndpoint`         |
+| `submissionEndpoint`     | `string`                                                       | —                | `mailto:` or HTTP(S) URL used when `onSubmit` is absent       |
+| `submissionHeaders`      | `Record<string, string>`                                       | —                | Extra headers for the endpoint POST (e.g. auth token)         |
+| `position`               | `'top-right' \| 'top-left' \| 'bottom-right' \| 'bottom-left'` | `'top-right'`    | Ribbon corner                                                 |
+| `primaryColor`           | `string`                                                       | `'#dc2626'`      | Ribbon / accent color                                         |
+| `ribbonLabel`            | `string`                                                       | `'Feedback'`     | Ribbon text                                                   |
+| `modalTitle`             | `string`                                                       | —                | Fixed modal title (otherwise per-stage titles are used)       |
+| `enableAnnotation`       | `boolean`                                                      | `false`          | Capture a screenshot and let users draw on it                 |
+| `enableKeyboard`         | `boolean`                                                      | `true`           | Enable the keyboard shortcut                                  |
+| `keyboardShortcut`       | `string`                                                       | `'ctrl+shift+f'` | e.g. `'cmd+shift+b'`, `'ctrl+alt+u'`                          |
+| `theme`                  | `'light' \| 'dark' \| 'auto'`                                  | `'auto'`         | Palette mode; `'auto'` follows `prefers-color-scheme`         |
+| `ribbonZIndex`           | `number`                                                       | `1200`           | z-index of the fixed trigger (stays under MUI modals at 1300) |
+| `mobileBreakpoint`       | `number`                                                       | `768`            | Viewport width (px) at/below which mobile behavior applies    |
+| `mobileTrigger`          | `'ribbon' \| 'fab' \| 'hidden'`                                | `'ribbon'`       | Trigger rendered on mobile viewports                          |
+| `enableMobileAnnotation` | `boolean`                                                      | `false`          | Allow screenshot annotation on mobile viewports               |
+| `captureConsoleLogs`     | `boolean`                                                      | `false`          | Record `console.*` calls and attach them to `systemInfo.logs` |
+| `maxCapturedLogs`        | `number`                                                       | `100`            | Size of the rolling log buffer                                |
 
 ### `FeedbackField`
 
@@ -179,10 +179,17 @@ interface FeedbackPayload {
 ```
 npm run lint          # eslint
 npm run type-check    # tsc --noEmit
-npm test              # vitest
+npm run knip          # dead code / unused dependency check
+npm test              # vitest — unit + e2e projects
+npm run test:unit     # jsdom component/util tests only
+npm run test:e2e      # real-Chrome end-to-end (needs Chrome or CHROME_PATH)
 npm run build         # tsup → dist/
 npm run docs:screenshots  # regenerate docs/ images (needs Chrome + ffmpeg)
 ```
+
+Tests are split into vitest projects: `tests/unit/` (jsdom — components, utils, theme) and `tests/e2e/` (real Chrome via `puppeteer-core` against the example app; submissions are stubbed, so it runs offline and skips entirely when no Chrome binary is found). CI runners ship Chrome, so e2e runs there too.
+
+Git hooks (husky): `pre-commit` runs lint-staged (eslint --fix + prettier on staged files); `pre-push` runs type-check + unit tests.
 
 Check out the example under `/example`. It resolves the package name to `../src` via Vite/TS aliases so it always exercises the local source; published consumers just `npm i @skorm11x/dev-feedback-banner`.
 

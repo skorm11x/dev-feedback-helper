@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import html2canvas from 'html2canvas';
-import { FeedbackProvider } from '../src';
-import type { FeedbackConfig, FeedbackPayload } from '../src';
+import { FeedbackProvider } from '../../src';
+import type { FeedbackConfig, FeedbackPayload } from '../../src';
 import { stubMatchMedia } from './setup';
 
 vi.mock('html2canvas', () => ({ default: vi.fn() }));

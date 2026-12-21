@@ -25,8 +25,7 @@ const matchesShortcut = (e: KeyboardEvent, shortcut: string): boolean => {
 };
 
 // env() insets keep the trigger clear of notches and home indicators.
-const safe = (side: 'top' | 'right' | 'bottom' | 'left') =>
-  `env(safe-area-inset-${side}, 0px)`;
+const safe = (side: 'top' | 'right' | 'bottom' | 'left') => `env(safe-area-inset-${side}, 0px)`;
 
 export const FeedbackRibbon = () => {
   const { config, triggerFeedback } = useFeedback();
@@ -105,7 +104,11 @@ export const FeedbackRibbon = () => {
       case 'bottom-right':
         return { ...base, bottom: `calc(20px + ${safe('bottom')})`, right: sideInset };
       case 'bottom-left':
-        return { ...base, bottom: `calc(20px + ${safe('bottom')})`, left: `calc(20px + ${safe('left')})` };
+        return {
+          ...base,
+          bottom: `calc(20px + ${safe('bottom')})`,
+          left: `calc(20px + ${safe('left')})`,
+        };
       case 'top-right':
       default:
         return { ...base, top: edge, right: sideInset };

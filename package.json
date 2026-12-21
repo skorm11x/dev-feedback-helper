@@ -39,7 +39,10 @@
     "build": "tsup src/index.ts --format cjs,esm --dts --minify --clean",
     "dev": "tsup src/index.ts --format cjs,esm --watch --dts",
     "lint": "eslint src tests",
+    "knip": "knip",
     "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:e2e": "vitest run --project e2e",
     "test:watch": "vitest",
     "lint:fix": "eslint src --fix",
     "type-check": "tsc --noEmit",
@@ -47,7 +50,8 @@
     "format:check": "prettier --check .",
     "clean": "rm -rf dist node_modules && rm -f package-lock.json",
     "prepack": "npm run build",
-    "docs:screenshots": "node scripts/capture-docs.mjs"
+    "docs:screenshots": "node scripts/capture-docs.mjs",
+    "prepare": "husky"
   },
   "peerDependencies": {
     "react": ">=16.8.0",
@@ -66,15 +70,17 @@
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.14",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@typescript-eslint/eslint-plugin": "^8.56.0",
     "@typescript-eslint/parser": "^8.56.0",
     "eslint": "^10.0.0",
-    "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-prettier": "^5.5.5",
     "globals": "^17.15.0",
+    "husky": "^9.1.7",
     "jsdom": "^31.0.1",
+    "knip": "^6.57.0",
+    "lint-staged": "^17.7.1",
     "prettier": "^3.8.1",
     "puppeteer-core": "^26.0.0",
     "react": "^19.3.1",
@@ -82,5 +88,14 @@
     "tsup": "^8.0.0",
     "typescript": "^5.0.0",
     "vitest": "^5.1.2"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,mjs,cjs,yml,yaml}": [
+      "prettier --write"
+    ]
   }
 }
