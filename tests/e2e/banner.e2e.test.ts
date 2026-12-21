@@ -22,7 +22,14 @@ describe.skipIf(!chrome)('e2e: dev-feedback-banner', () => {
   beforeAll(async () => {
     server = await startExampleServer();
     browser = await launchBrowser(chrome!);
-  }, 60_000);
+
+    // Absorb Vite's cold-start dep re-optimization: the first render can
+    // trigger a re-bundle + page reload after `npm ci`.
+    const warmup = await browser.newPage();
+    await warmup.goto(E2E_URL, { waitUntil: 'networkidle0' });
+    await warmup.waitForSelector('[data-html2canvas-ignore]', { timeout: 45_000 });
+    await warmup.close();
+  }, 90_000);
 
   afterAll(async () => {
     await browser?.close();

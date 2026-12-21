@@ -62,11 +62,11 @@
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/icons-material": "^9.6.0",
-    "@mui/material": "^7.3.8",
     "html2canvas": "^1.4.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@mui/material": "^9.6.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
@@ -87,8 +87,8 @@
     "puppeteer-core": "^26.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tsup": "^8.0.0",
-    "typescript": "^7.1.2",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   },
   "lint-staged": {

@@ -12,7 +12,7 @@ import { FeedbackModal } from '../components/FeedbackModal';
 import { FeedbackCanvas } from '../components/FeedbackCanvas';
 import { FeedbackForm } from '../components/FeedbackForm';
 import { Box, CircularProgress, ThemeProvider, Typography } from '@mui/material';
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
+import CheckCircleOutlineOutlinedIcon from '@mui/icons-material/CheckCircleOutlineOutlined';
 import { useFeedback } from '../hooks/useFeedback';
 import { useIsMobile } from '../hooks/useIsMobile';
 import { useScreenshot } from '../hooks/useScreenshot';
@@ -114,7 +114,7 @@ const FeedbackUI = () => {
               p: 4,
             }}
           >
-            <CheckCircleOutlineIcon sx={{ fontSize: 56, color: 'success.main' }} />
+            <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 56, color: 'success.main' }} />
             <Typography variant="body1" color="text.primary">
               Thanks for your feedback!
             </Typography>

@@ -74,7 +74,7 @@ export const FeedbackModal = ({ title, children }: ModalProps) => {
             id="feedback-modal-title"
             variant="h6"
             component="h2"
-            fontWeight="bold"
+            sx={{ fontWeight: 'bold' }}
             color="text.primary"
           >
             {title}
