@@ -1,5 +1,10 @@
 # dev-feedback-banner
 
+[![npm version](https://img.shields.io/npm/v/%40skorm11x%2Fdev-feedback-banner)](https://www.npmjs.com/package/@skorm11x/dev-feedback-banner)
+[![CI](https://github.com/skorm11x/dev-feedback-helper/actions/workflows/ci.yml/badge.svg)](https://github.com/skorm11x/dev-feedback-helper/actions/workflows/ci.yml)
+[![npm downloads](https://img.shields.io/npm/dm/%40skorm11x%2Fdev-feedback-banner)](https://www.npmjs.com/package/@skorm11x/dev-feedback-banner)
+[![license](https://img.shields.io/npm/l/%40skorm11x%2Fdev-feedback-banner)](LICENSE)
+
 Simple feedback widget in the form of a banner. Lets testers and limited users annotate screenshots of issues and submit via simple email or API.
 The intention is lightweight alpha/beta testing and feature branch testing.
 
@@ -192,6 +197,8 @@ Tests are split into vitest projects: `tests/unit/` (jsdom — components, utils
 Git hooks (husky): `pre-commit` runs lint-staged (eslint --fix + prettier on staged files); `pre-push` runs type-check + unit tests.
 
 Check out the example under `/example`. It resolves the package name to `../src` via Vite/TS aliases so it always exercises the local source; published consumers just `npm i @skorm11x/dev-feedback-banner`.
+
+See [CHANGELOG.md](CHANGELOG.md) for release history and [CONTRIBUTING.md](CONTRIBUTING.md) for dev setup, hooks, and the release process (tag-triggered npm publish with provenance).
 
 ![example-overview](docs/example_overview.png)
 

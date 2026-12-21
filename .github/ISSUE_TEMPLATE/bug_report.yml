@@ -1,0 +1,32 @@
+name: Bug report
+description: Something in the feedback banner isn't working
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you expected vs. what actually happened.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction
+      description: Minimal config / steps. Paste your FeedbackConfig (minus secrets) if relevant.
+      render: tsx
+  - type: input
+    id: version
+    attributes:
+      label: Package version
+      placeholder: e.g. 0.4.0
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: e.g. Chrome 131 / macOS, React 19, Vite 7
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console output
+      render: shell

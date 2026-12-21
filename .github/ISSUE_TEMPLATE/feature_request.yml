@@ -1,0 +1,17 @@
+name: Feature request
+description: Suggest a capability or config option
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: The use case — e.g. "testers on mobile can't …"
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API / behavior
+      description: Config shape or UI behavior you have in mind.
+      render: tsx

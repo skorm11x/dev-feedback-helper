@@ -1,0 +1,38 @@
+name: Release
+
+# Publishes to npm when a version tag (v*) is pushed.
+# Requires an NPM_TOKEN secret (granular token with publish rights on
+# @skorm11x/dev-feedback-banner). Provenance attestation links the
+# published tarball back to this workflow run — keep `id-token: write`.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: 'npm'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Verify before publish
+        run: npm run lint && npm run type-check && npm run test:unit && npm run build
+
+      - name: Publish to npm
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

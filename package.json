@@ -51,7 +51,8 @@
     "clean": "rm -rf dist node_modules && rm -f package-lock.json",
     "prepack": "npm run build",
     "docs:screenshots": "node scripts/capture-docs.mjs",
-    "prepare": "husky"
+    "prepare": "husky",
+    "test:coverage": "vitest run --project unit --coverage"
   },
   "peerDependencies": {
     "react": ">=16.8.0",
@@ -75,6 +76,7 @@
     "@types/react-dom": "^19.3.0",
     "@typescript-eslint/eslint-plugin": "^8.56.0",
     "@typescript-eslint/parser": "^8.56.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.0.0",
     "globals": "^17.15.0",
     "husky": "^9.1.7",
@@ -97,5 +99,8 @@
     "*.{json,md,mjs,cjs,yml,yaml}": [
       "prettier --write"
     ]
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

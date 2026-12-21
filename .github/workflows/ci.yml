@@ -1,4 +1,4 @@
-name: Lint & Type Check
+name: CI
 
 on:
   push:
@@ -7,10 +7,11 @@ on:
     branches: [main]
 
 jobs:
-  lint:
-    runs-on: ubuntu-latest
+  check:
+    runs-on: ${{ matrix.os }}
     strategy:
       matrix:
+        os: [ubuntu-latest, macos-latest]
         node-version: [22, 24]
 
     steps:
@@ -37,8 +38,14 @@ jobs:
       - name: Knip
         run: npm run knip
 
-      - name: Run Tests
-        run: npm test
+      - name: Unit Tests (with coverage)
+        run: npm run test:coverage
+
+      - name: E2E Tests
+        run: npm run test:e2e
+
+      - name: Build
+        run: npm run build
 
       - name: Prettier Check
         run: npm run format:check
