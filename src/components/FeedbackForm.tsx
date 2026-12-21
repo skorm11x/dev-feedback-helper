@@ -10,7 +10,7 @@ const collectInitialData = (fields: FeedbackField[]): Record<string, string> =>
   }, {});
 
 export const FeedbackForm = () => {
-  const { config, setStage, setIsOpen, submitFeedback, submitError, setSubmitError } =
+  const { config, setStage, setIsOpen, submitFeedback, submitError, setSubmitError, annotationEnabled } =
     useFeedback();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState<Record<string, string>>(() =>
@@ -64,7 +64,7 @@ export const FeedbackForm = () => {
   };
 
   const handleBack = () => {
-    if (config.enableAnnotation) {
+    if (annotationEnabled) {
       setStage('ANNOTATING');
     } else {
       setStage('IDLE');
@@ -106,7 +106,7 @@ export const FeedbackForm = () => {
 
         <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 2 }}>
           <Button variant="text" onClick={handleBack} disabled={loading}>
-            {config.enableAnnotation ? 'Back' : 'Cancel'}
+            {annotationEnabled ? 'Back' : 'Cancel'}
           </Button>
           <Button
             type="submit"

@@ -67,6 +67,42 @@ export interface FeedbackConfig {
   submissionEndpoint?: string;
 
   /**
+   * Extra headers merged into the POST to `submissionEndpoint` — e.g. an
+   * auth token for a serverless feedback backend. Ignored for `mailto:`
+   * endpoints and when `onSubmit` is provided.
+   */
+  submissionHeaders?: Record<string, string>;
+
+  /**
+   * z-index of the fixed feedback trigger. Defaults to 1200, just below
+   * MUI's modal layer (1300). Raise it if the trigger sits under the host
+   * app's own overlays.
+   */
+  ribbonZIndex?: number;
+
+  /**
+   * Viewport width (px) at or below which mobile behavior kicks in:
+   * the modal becomes full-screen and `mobileTrigger` /
+   * `enableMobileAnnotation` apply. Defaults to 768.
+   */
+  mobileBreakpoint?: number;
+
+  /**
+   * Which trigger to render on mobile viewports: 'ribbon' keeps the corner
+   * ribbon, 'fab' shows a small circular button, 'hidden' renders no trigger
+   * (the keyboard shortcut still fires where a keyboard exists).
+   * Defaults to 'ribbon'.
+   */
+  mobileTrigger?: 'ribbon' | 'fab' | 'hidden';
+
+  /**
+   * Whether screenshot capture/annotation is allowed on mobile viewports.
+   * html2canvas is slow and memory-heavy on phones, so this defaults to
+   * false — mobile users go straight to the form.
+   */
+  enableMobileAnnotation?: boolean;
+
+  /**
    * Custom submission handler. Overrides `submissionEndpoint` when provided.
    * Throw or reject to keep the modal open and show an error.
    */

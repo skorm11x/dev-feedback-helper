@@ -87,6 +87,30 @@ const config: FeedbackConfig = {
 
 ![dark theme](docs/dark_theme.png)
 
+## Mobile behavior
+
+The widget adapts on viewports at or below `mobileBreakpoint` (default 768px):
+
+- The modal becomes a full-screen sheet (`dvh` units, safe-area padding) — no clipped content under iOS Safari's toolbar, and it survives the virtual keyboard.
+- Screenshot annotation is **skipped by default** (`enableMobileAnnotation: false`): `html2canvas` is slow and memory-heavy on phones. Mobile users go straight to the form. Opt back in per-project if you need it.
+- `mobileTrigger: 'ribbon' | 'fab' | 'hidden'` picks what renders on small screens — keep the corner ribbon, swap to a compact circular button, or render nothing.
+- The trigger offsets include `env(safe-area-inset-*)`, so it stays clear of notches and home indicators. `ribbonZIndex` (default 1200) is configurable if it collides with your app's overlays.
+
+## Sending feedback to GitHub Projects
+
+Pair `submissionEndpoint` with [dev-feedback-github-endpoint](../dev-feedback-github-endpoint) — a configurable Vercel function that turns submissions into GitHub issues on a Projects board (labels/status column routed by field combinations):
+
+```tsx
+const config: FeedbackConfig = {
+  submissionEndpoint: 'https://your-endpoint.vercel.app/api/feedback',
+  submissionHeaders: { 'x-feedback-secret': 'shared-secret-if-configured' },
+  fields: [
+    { id: 'type', label: 'Type', type: 'select', options: ['Bug', 'Feature'], required: true },
+    { id: 'msg', label: 'Message', type: 'textarea', required: true },
+  ],
+};
+```
+
 ## Console log capture
 
 Set `captureConsoleLogs: true` to record `console.log/info/warn/error/debug` calls while the provider is mounted. The most recent entries (a rolling buffer of `maxCapturedLogs`, default 100) are attached to `payload.systemInfo.logs` on submission — handy for diagnosing bug reports without asking users to describe console output.
@@ -98,6 +122,7 @@ Set `captureConsoleLogs: true` to record `console.log/info/warn/error/debug` cal
 | `fields`             | `FeedbackField[]`                                              | —                | Form fields to render (required)                              |
 | `onSubmit`           | `(payload) => void \| Promise<void>`                           | —                | Custom submit handler; overrides `submissionEndpoint`         |
 | `submissionEndpoint` | `string`                                                       | —                | `mailto:` or HTTP(S) URL used when `onSubmit` is absent       |
+| `submissionHeaders`  | `Record<string, string>`                                       | —                | Extra headers for the endpoint POST (e.g. auth token)         |
 | `position`           | `'top-right' \| 'top-left' \| 'bottom-right' \| 'bottom-left'` | `'top-right'`    | Ribbon corner                                                 |
 | `primaryColor`       | `string`                                                       | `'#dc2626'`      | Ribbon / accent color                                         |
 | `ribbonLabel`        | `string`                                                       | `'Feedback'`     | Ribbon text                                                   |
@@ -106,6 +131,10 @@ Set `captureConsoleLogs: true` to record `console.log/info/warn/error/debug` cal
 | `enableKeyboard`     | `boolean`                                                      | `true`           | Enable the keyboard shortcut                                  |
 | `keyboardShortcut`   | `string`                                                       | `'ctrl+shift+f'` | e.g. `'cmd+shift+b'`, `'ctrl+alt+u'`                          |
 | `theme`              | `'light' \| 'dark' \| 'auto'`                                  | `'auto'`         | Palette mode; `'auto'` follows `prefers-color-scheme`         |
+| `ribbonZIndex`       | `number`                                                       | `1200`           | z-index of the fixed trigger (stays under MUI modals at 1300) |
+| `mobileBreakpoint`   | `number`                                                       | `768`            | Viewport width (px) at/below which mobile behavior applies    |
+| `mobileTrigger`      | `'ribbon' \| 'fab' \| 'hidden'`                                | `'ribbon'`       | Trigger rendered on mobile viewports                          |
+| `enableMobileAnnotation` | `boolean`                                                  | `false`          | Allow screenshot annotation on mobile viewports               |
 | `captureConsoleLogs` | `boolean`                                                      | `false`          | Record `console.*` calls and attach them to `systemInfo.logs` |
 | `maxCapturedLogs`    | `number`                                                       | `100`            | Size of the rolling log buffer                                |
 

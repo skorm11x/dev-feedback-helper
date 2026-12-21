@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import html2canvas from 'html2canvas';
 import { FeedbackProvider } from '../src';
 import type { FeedbackConfig, FeedbackPayload } from '../src';
+import { stubMatchMedia } from './setup';
 
 vi.mock('html2canvas', () => ({ default: vi.fn() }));
 
@@ -223,6 +224,28 @@ describe('submission', () => {
     expect(body.submissionEndpoint).toBe('https://api.test/feedback');
   });
 
+  it('sends submissionHeaders with the endpoint POST', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderFeedback(
+      makeConfig({
+        submissionEndpoint: 'https://api.test/feedback',
+        submissionHeaders: { 'x-feedback-secret': 's3cret' },
+        onSubmit: undefined,
+      })
+    );
+    await openModal(user);
+    await fillForm(user);
+    await submit(user);
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const [, init] = fetchMock.mock.calls[0];
+    expect(init.headers['x-feedback-secret']).toBe('s3cret');
+    expect(init.headers['Content-Type']).toBe('application/json');
+  });
+
   it('attaches captured console logs to systemInfo when enabled', async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn().mockResolvedValue(undefined);
@@ -288,6 +311,53 @@ describe('annotation flow', () => {
     renderFeedback(makeConfig({ enableAnnotation: true }));
     await user.click(screen.getByText('Feedback'));
     expect(await screen.findByText('Send Feedback')).toBeInTheDocument();
+  });
+});
+
+describe('mobile', () => {
+  it('skips annotation on mobile even when enableAnnotation is set', async () => {
+    stubMatchMedia(true);
+    const user = userEvent.setup();
+    renderFeedback(makeConfig({ enableAnnotation: true }));
+    await user.click(screen.getByText('Feedback'));
+
+    expect(await screen.findByText('Send Feedback')).toBeInTheDocument();
+    expect(html2canvas).not.toHaveBeenCalled();
+  });
+
+  it('allows annotation on mobile when enableMobileAnnotation is true', async () => {
+    stubMatchMedia(true);
+    const user = userEvent.setup();
+    vi.mocked(html2canvas).mockResolvedValue({
+      toDataURL: () => 'data:image/png;base64,fake',
+    } as HTMLCanvasElement);
+
+    renderFeedback(makeConfig({ enableAnnotation: true, enableMobileAnnotation: true }));
+    await user.click(screen.getByText('Feedback'));
+
+    expect(await screen.findByText('Highlight Issues')).toBeInTheDocument();
+  });
+
+  it('renders a fab instead of the ribbon when mobileTrigger is fab', async () => {
+    stubMatchMedia(true);
+    const user = userEvent.setup();
+    renderFeedback(makeConfig({ mobileTrigger: 'fab', ribbonLabel: 'REPORT' }));
+
+    expect(screen.queryByText('REPORT')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Open feedback' }));
+    expect(await screen.findByText('Send Feedback')).toBeInTheDocument();
+  });
+
+  it('renders no trigger when mobileTrigger is hidden', () => {
+    stubMatchMedia(true);
+    renderFeedback(makeConfig({ mobileTrigger: 'hidden' }));
+    expect(screen.queryByText('Feedback')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Open feedback' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the ribbon on desktop when mobileTrigger is fab', () => {
+    renderFeedback(makeConfig({ mobileTrigger: 'fab' }));
+    expect(screen.getByText('Feedback')).toBeInTheDocument();
   });
 });
 

@@ -14,6 +14,7 @@ import { FeedbackForm } from '../components/FeedbackForm';
 import { Box, CircularProgress, ThemeProvider, Typography } from '@mui/material';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import { useFeedback } from '../hooks/useFeedback';
+import { useIsMobile } from '../hooks/useIsMobile';
 import { useScreenshot } from '../hooks/useScreenshot';
 import { createFeedbackTheme, resolveThemeMode } from '../utils/theme';
 import {
@@ -34,13 +35,22 @@ export interface FeedbackContextValue {
   submitError: string | null;
   setSubmitError: (error: string | null) => void;
   config: FeedbackConfig;
+  /**
+   * Whether the capture/annotation stage is active: `config.enableAnnotation`
+   * minus the mobile opt-out (`enableMobileAnnotation` on small viewports).
+   */
+  annotationEnabled: boolean;
   triggerFeedback: () => Promise<void>;
   submitFeedback: (formData: Record<string, string>) => Promise<void>;
 }
 
 export const FeedbackContext = createContext<FeedbackContextValue | null>(null);
 
-const submitToEndpoint = async (endpoint: string, payload: FeedbackPayload) => {
+const submitToEndpoint = async (
+  endpoint: string,
+  payload: FeedbackPayload,
+  headers?: Record<string, string>
+) => {
   if (endpoint.startsWith('mailto:')) {
     const subject = encodeURIComponent(
       `[Feedback] ${payload.formData.type ?? payload.formData.subject ?? 'New feedback'}`
@@ -56,7 +66,7 @@ const submitToEndpoint = async (endpoint: string, payload: FeedbackPayload) => {
 
   const response = await fetch(endpoint, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(payload),
   });
 
@@ -66,7 +76,7 @@ const submitToEndpoint = async (endpoint: string, payload: FeedbackPayload) => {
 };
 
 export const FeedbackUI = () => {
-  const { stage, config } = useFeedback();
+  const { stage, config, annotationEnabled } = useFeedback();
 
   const getTitle = () => {
     if (config.modalTitle) return config.modalTitle;
@@ -110,8 +120,8 @@ export const FeedbackUI = () => {
             </Typography>
           </Box>
         )}
-        {stage === 'ANNOTATING' && config.enableAnnotation && <FeedbackCanvas />}
-        {(stage === 'FORM' || (stage === 'ANNOTATING' && !config.enableAnnotation)) && (
+        {stage === 'ANNOTATING' && annotationEnabled && <FeedbackCanvas />}
+        {(stage === 'FORM' || (stage === 'ANNOTATING' && !annotationEnabled)) && (
           <FeedbackForm />
         )}
       </FeedbackModal>
@@ -145,10 +155,20 @@ export const FeedbackProvider = ({
       theme: 'auto',
       captureConsoleLogs: false,
       maxCapturedLogs: 100,
+      mobileBreakpoint: 768,
+      mobileTrigger: 'ribbon',
+      enableMobileAnnotation: false,
       ...config,
     }),
     [config]
   );
+
+  const isMobile = useIsMobile(finalConfig.mobileBreakpoint);
+
+  // html2canvas is slow and memory-heavy on phones, so annotation is
+  // opt-in on mobile viewports even when enabled globally.
+  const annotationEnabled =
+    Boolean(finalConfig.enableAnnotation) && (!isMobile || finalConfig.enableMobileAnnotation === true);
 
   // Recomputed when the modal opens so 'auto' picks up OS theme changes.
   const muiTheme = useMemo(
@@ -180,7 +200,7 @@ export const FeedbackProvider = ({
     setIsOpen(true);
     setSubmitError(null);
 
-    if (finalConfig.enableAnnotation) {
+    if (annotationEnabled) {
       setStage('CAPTURING');
       const img = await capture();
       if (img) {
@@ -191,7 +211,7 @@ export const FeedbackProvider = ({
       console.warn('dev-feedback-banner: screenshot capture failed, skipping to form.');
     }
     setStage('FORM');
-  }, [isOpen, capture, finalConfig.enableAnnotation]);
+  }, [isOpen, capture, annotationEnabled]);
 
   const submitFeedback = useCallback(
     async (formData: Record<string, string>) => {
@@ -214,7 +234,11 @@ export const FeedbackProvider = ({
         if (finalConfig.onSubmit) {
           await finalConfig.onSubmit(payload);
         } else if (finalConfig.submissionEndpoint) {
-          await submitToEndpoint(finalConfig.submissionEndpoint, payload);
+          await submitToEndpoint(
+            finalConfig.submissionEndpoint,
+            payload,
+            finalConfig.submissionHeaders
+          );
         }
         setStage('SUCCESS');
         successTimer.current = setTimeout(() => {
@@ -241,10 +265,20 @@ export const FeedbackProvider = ({
       submitError,
       setSubmitError,
       config: finalConfig,
+      annotationEnabled,
       triggerFeedback: handleStartCapture,
       submitFeedback,
     }),
-    [isOpen, stage, screenshot, submitError, finalConfig, handleStartCapture, submitFeedback]
+    [
+      isOpen,
+      stage,
+      screenshot,
+      submitError,
+      finalConfig,
+      annotationEnabled,
+      handleStartCapture,
+      submitFeedback,
+    ]
   );
 
   return (
