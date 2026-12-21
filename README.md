@@ -8,7 +8,7 @@ The intention is lightweight alpha/beta testing and feature branch testing.
 - Sticky ribbon with customizable location
 - Built in optional screenshot capture and annotation (drawing)
 - Customizable form fields with required checks, initial values, and custom validation
-- Email integration via `mailto:` endpoints
+- Email integration via `mailto:` endpoints, with one-click **copy screenshot to clipboard** so testers can paste annotated shots into the email draft (email bodies can't embed images)
 - API integration via HTTP `POST`, or bring your own `onSubmit` handler
 - Automatic capture of system info (URL, user agent, resolution, timestamp)
 - Optional console log capture attached to submissions

@@ -1,7 +1,25 @@
 import React, { useState } from 'react';
-import { Box, TextField, MenuItem, Button, CircularProgress, Stack, Alert } from '@mui/material';
+import {
+  Box,
+  TextField,
+  MenuItem,
+  Button,
+  CircularProgress,
+  Stack,
+  Alert,
+  Typography,
+} from '@mui/material';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { useFeedback } from '../hooks/useFeedback';
 import type { FeedbackField } from '../types';
+
+// navigator.clipboard.write + ClipboardItem(image/png): Chromium & recent
+// Safari only; Firefox lacks write() entirely. Gate the button on support.
+const canCopyImage = () =>
+  typeof navigator !== 'undefined' &&
+  !!navigator.clipboard &&
+  'write' in navigator.clipboard &&
+  typeof ClipboardItem !== 'undefined';
 
 const collectInitialData = (fields: FeedbackField[]): Record<string, string> =>
   fields.reduce<Record<string, string>>((acc, field) => {
@@ -10,9 +28,10 @@ const collectInitialData = (fields: FeedbackField[]): Record<string, string> =>
   }, {});
 
 export const FeedbackForm = () => {
-  const { config, setStage, setIsOpen, submitFeedback, submitError, setSubmitError, annotationEnabled } =
+  const { config, setStage, setIsOpen, submitFeedback, submitError, setSubmitError, annotationEnabled, screenshot } =
     useFeedback();
   const [loading, setLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [formData, setFormData] = useState<Record<string, string>>(() =>
     collectInitialData(config.fields)
   );
@@ -72,6 +91,18 @@ export const FeedbackForm = () => {
     }
   };
 
+  const handleCopyScreenshot = async () => {
+    if (!screenshot) return;
+    try {
+      const blob = await (await fetch(screenshot)).blob();
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.warn('dev-feedback-banner: clipboard copy failed', err);
+    }
+  };
+
   return (
     <Box component="form" onSubmit={handleSubmit} noValidate>
       <Stack spacing={3}>
@@ -104,19 +135,50 @@ export const FeedbackForm = () => {
           </TextField>
         ))}
 
-        <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 2, mt: 2 }}>
-          <Button variant="text" onClick={handleBack} disabled={loading}>
-            {annotationEnabled ? 'Back' : 'Cancel'}
-          </Button>
-          <Button
-            type="submit"
-            variant="contained"
-            disabled={loading}
-            sx={{ bgcolor: config.primaryColor, '&:hover': { opacity: 0.9 } }}
-            startIcon={loading && <CircularProgress size={20} color="inherit" />}
-          >
-            {loading ? 'Sending...' : 'Submit Feedback'}
-          </Button>
+        {screenshot && config.submissionEndpoint?.startsWith('mailto:') && (
+          <Typography variant="caption" color="text.secondary">
+            Email drafts can&apos;t embed images — copy the screenshot below and paste it into the
+            email (Ctrl/Cmd+V).
+          </Typography>
+        )}
+
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 2,
+            mt: 2,
+          }}
+        >
+          {screenshot && canCopyImage() ? (
+            <Button
+              variant="outlined"
+              size="small"
+              onClick={handleCopyScreenshot}
+              startIcon={<ContentCopyIcon />}
+              disabled={loading || copied}
+            >
+              {copied ? 'Copied!' : 'Copy screenshot'}
+            </Button>
+          ) : (
+            <span />
+          )}
+          <Box sx={{ display: 'flex', gap: 2 }}>
+            <Button variant="text" onClick={handleBack} disabled={loading}>
+              {annotationEnabled ? 'Back' : 'Cancel'}
+            </Button>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={loading}
+              sx={{ bgcolor: config.primaryColor, '&:hover': { opacity: 0.9 } }}
+              startIcon={loading && <CircularProgress size={20} color="inherit" />}
+            >
+              {loading ? 'Sending...' : 'Submit Feedback'}
+            </Button>
+          </Box>
         </Box>
       </Stack>
     </Box>

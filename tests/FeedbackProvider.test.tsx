@@ -93,6 +93,8 @@ describe('ribbon and modal', () => {
     await user.click(screen.getByText('Feedback'));
     expect(await screen.findByText('Report a Problem')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Message' })).toBeInTheDocument();
+    // Issue #1: the ribbon itself must survive a configured modalTitle
+    expect(screen.getByText('Feedback')).toBeInTheDocument();
   });
 
   it('closes via the Cancel button', async () => {
@@ -302,6 +304,55 @@ describe('annotation flow', () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
     const payload = onSubmit.mock.calls[0][0] as FeedbackPayload;
     expect(payload.screenshot).toBe('data:image/png;base64,annotated');
+  });
+
+  it('copies the annotated screenshot to the clipboard (issue #2)', async () => {
+    const user = userEvent.setup();
+    vi.mocked(html2canvas).mockResolvedValue({
+      toDataURL: () => 'data:image/png;base64,fake',
+    } as HTMLCanvasElement);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue(
+      'data:image/png;base64,annotated'
+    );
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      drawImage: () => {},
+    } as unknown as CanvasRenderingContext2D);
+
+    const writeMock = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { write: writeMock },
+      configurable: true,
+    });
+    class ClipboardItemMock {
+      items: unknown;
+      constructor(items: unknown) {
+        this.items = items;
+      }
+    }
+    vi.stubGlobal('ClipboardItem', ClipboardItemMock);
+    const fetchMock = vi.fn().mockResolvedValue({
+      blob: () => Promise.resolve(new Blob(['x'], { type: 'image/png' })),
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderFeedback(
+      makeConfig({
+        enableAnnotation: true,
+        submissionEndpoint: 'mailto:test@example.com',
+        onSubmit: undefined,
+      })
+    );
+    await user.click(screen.getByText('Feedback'));
+    await user.click(await screen.findByRole('button', { name: 'Confirm Annotations' }));
+
+    expect(await screen.findByText(/paste it into the email/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Copy screenshot' }));
+
+    await waitFor(() => expect(writeMock).toHaveBeenCalledTimes(1));
+    expect(fetchMock).toHaveBeenCalledWith('data:image/png;base64,annotated');
+    expect(await screen.findByRole('button', { name: 'Copied!' })).toBeInTheDocument();
+
+    delete (navigator as { clipboard?: unknown }).clipboard;
   });
 
   it('falls back to the form when screenshot capture fails', async () => {
